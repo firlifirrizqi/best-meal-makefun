@@ -63,6 +63,22 @@ def count_characters(line):
     return len(line)
 
 
+def count_words(line):
+    """Return the number of whitespace-separated words in the line."""
+    return len(line.split())
+
+
+def summarize_entry(line):
+    """Return a small summary dict for the chosen line: characters,
+    words, and whether it ends with a full stop. Used only for the
+    run log; it never changes what is written to the entry file."""
+    return {
+        "characters": len(line),
+        "words": len(line.split()),
+        "ends_with_period": line.rstrip().endswith("."),
+    }
+
+
 def read_back(path=OUTPUT_PATH):
     """Read the written file back as UTF-8 text."""
     with open(path, "r", encoding="utf-8") as handle:
@@ -77,6 +93,8 @@ def verify_entry(path=OUTPUT_PATH, line=LINE):
     byte_identical = written == line
     details = {
         "characters": count_characters(written),
+        "words": count_words(written),
+        "summary": summarize_entry(written),
         "gate": gate_reason,
         "byte_identical": byte_identical,
     }
@@ -86,6 +104,8 @@ def verify_entry(path=OUTPUT_PATH, line=LINE):
 def print_summary(path, details):
     """Print the run summary for the log."""
     print(f"Wrote {details['characters']} characters to {path}")
+    print(f"Words: {details['words']}")
+    print(f"Ends with a full stop: {details['summary']['ends_with_period']}")
     print(f"Gate: {details['gate']}")
     print(f"Byte-identical read-back: {details['byte_identical']}")
 
